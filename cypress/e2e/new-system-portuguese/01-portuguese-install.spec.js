@@ -118,6 +118,8 @@ describe(`Real Portuguese installation (${locale})`, () => {
         cy.get('#sChurchState').siblings('.ts-wrapper').should('exist');
         cy.tomSelectByValue('#sChurchState', 'IL');
         cy.get('#sChurchZip').clear().type('62701');
+        cy.get('#iChurchLatitude').clear().type('39.798');
+        cy.get('#iChurchLongitude').clear().type('-89.644');
 
         cy.get('#church-info-form button[type=submit]')
             .should('be.visible').click();

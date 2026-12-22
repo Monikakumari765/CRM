@@ -4,6 +4,7 @@
     "other": ""
   },
   "%s; hides %s": "",
+  "Database setup is still incomplete after one minute. Contact your hosting provider to check the ChurchCRM log and database permissions.": "",
   "Directory (via the Member Portal): Listed": "",
   "Directory (via the Member Portal): Listed; hides %s": "",
   "Directory (via the Member Portal): Not listed": "",
@@ -24,6 +25,7 @@
   "Only a head of household or spouse can hide the wedding date, and this person is not one in this family now. Reload the page and choose again.": "",
   "Only the head of household can hide the family's addresses and home phone, and this person is not its head now. Reload the page and choose again.": "",
   "People who asked not to be listed are left out: %d": "",
+  "Select Finish setup to start database setup. Wait until the sign-in page appears.": "",
   "Send each show setting as true or false.": "",
   "Send familyId as a number.": "",
   "Send familyId, the family whose addresses, home phone or wedding date the form showed.": "",

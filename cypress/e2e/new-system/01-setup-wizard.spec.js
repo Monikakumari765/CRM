@@ -2,6 +2,8 @@
 
 import { ACCOUNT_VIEWPORTS } from "../../support/account-layout";
 
+const setupExplanation = 'Select Finish setup to start database setup. Wait until the sign-in page appears.';
+
 function captureSetupLayout(page, selector) {
     cy.document().then((document) => {
         const root = document.documentElement;
@@ -492,6 +494,7 @@ describe('01 - Setup Wizard', () => {
             cy.wait('@setupPost');
             cy.get('#setupModal').should('be.visible');
             cy.contains('#setupModal', 'Settings saved').should('be.visible');
+            cy.contains('#setup-success p', setupExplanation).should('be.visible');
             cy.get('#htaccess-warning').should('not.be.visible');
             cy.get('#db-version-warning').should('be.visible');
             cy.get('#db-version-message').should('contain.text', 'MySQL 8.0.36').and('contain.text', 'security risk');
@@ -551,6 +554,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#setupModal').should('be.visible');
             cy.contains('#setupModal', 'Installation Not Finished').should('be.visible');
             cy.get('#setup-complete-title').should('not.be.visible');
+            cy.contains('#setup-success p', setupExplanation).should('not.be.visible');
             cy.get('#htaccess-warning').should('be.visible');
             cy.get('#htaccess-message').should('have.text', htaccessWarning);
             cy.get('#htaccess-files li').should('have.length', 2)

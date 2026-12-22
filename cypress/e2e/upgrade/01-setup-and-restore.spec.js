@@ -195,6 +195,7 @@ describe('Upgrade via Restore', () => {
             cy.get('#setup-success', { timeout: 120000 }).should('be.visible');
             cy.contains('#setup-success h3', 'Settings saved').should('be.visible');
             cy.get('#continue-to-login').should('contain.text', 'Finish setup');
+            cy.contains('#setup-success p', 'Select Finish setup to start database setup. Wait until the sign-in page appears.').should('be.visible');
 
             // Database tier assertion (#12746): a below-floor database must surface the
             // security-risk warning on the completion screen; a supported one must not.
@@ -240,8 +241,20 @@ describe('Upgrade via Restore', () => {
                 cy.contains('h1', 'Installation in progress').should('be.visible');
                 cy.get('[role="alert"]').should('contain.text', 'This page will continue on its own.');
                 cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
+                const guidance = 'Database setup is still incomplete after one minute. Contact your hosting provider to check the ChurchCRM log and database permissions.';
+                cy.get('[role="alert"]').should('not.contain.text', guidance);
+                // Age only the timestamp sent by the browser on its next automatic refresh.
+                cy.intercept({ method: 'GET', pathname: '**/session/begin', times: 1 }, (req) => {
+                    const timestamp = /ChurchCRMInstallWait=(\d+)/.exec(req.headers.cookie);
+                    expect(timestamp, 'installation start cookie').not.to.be.null;
+                    req.headers.cookie = req.headers.cookie.replace(timestamp[0], `ChurchCRMInstallWait=${Number(timestamp[1]) - 60}`);
+                }).as('stalledRefresh');
+                cy.wait('@stalledRefresh', { requestTimeout: 15000 }).its('response.body').should('contain', guidance);
+                cy.contains('[role="alert"]', guidance, { timeout: 15000 }).should('be.visible');
+                cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
                 cy.then(restoreVersion);
                 cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');
+                cy.getCookie('ChurchCRMInstallWait').should('be.null');
             });
         });
 

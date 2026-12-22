@@ -5460,6 +5460,9 @@ msgstr ""
 msgid "Database server address"
 msgstr ""
 
+msgid "Database setup is still incomplete after one minute. Contact your hosting provider to check the ChurchCRM log and database permissions."
+msgstr ""
+
 msgid "Database user"
 msgstr ""
 
@@ -17702,6 +17705,9 @@ msgid "Select Fields"
 msgstr ""
 
 msgid "Select Fields to Include"
+msgstr ""
+
+msgid "Select Finish setup to start database setup. Wait until the sign-in page appears."
 msgstr ""
 
 msgid "Select Fiscal Year"

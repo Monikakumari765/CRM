@@ -20,6 +20,11 @@ $advancedOpen = $URL !== $detectedURL || $folder !== $rootPath;
 // Preserve literal backslashes in form entries, especially database passwords.
 $escapeValue = static fn (string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $sPageTitle = InputUtils::escapeHTML(gettext('Setup'));
+$setupExplanation = gettext('Select Finish setup to start database setup. Wait until the sign-in page appears.');
+// Keep the existing localized instructions until the expanded message is translated.
+if (!str_starts_with($selectedLocale, 'en_') && $setupExplanation === 'Select Finish setup to start database setup. Wait until the sign-in page appears.') {
+    $setupExplanation = gettext('Finish setup creates the database tables. It may take a moment.');
+}
 
 // Get version from composer.json
 $composerFile = file_get_contents(__DIR__ . '/../../composer.json');
@@ -230,7 +235,10 @@ require_once __DIR__ . '/header.php';
                     <div class="success-checkmark mb-4">
                         <i class="fa-solid fa-circle-check text-success" id="setup-status-icon" style="font-size: 4rem;"></i>
                     </div>
-                    <h3 class="mb-4" id="setup-complete-title"><?= gettext('Settings saved') ?></h3>
+                    <div id="setup-complete-title">
+                        <h3><?= InputUtils::escapeHTML(gettext('Settings saved')) ?></h3>
+                        <p><?= InputUtils::escapeHTML($setupExplanation) ?></p>
+                    </div>
                     <h3 class="mb-4 d-none" id="setup-incomplete-title"><?= gettext('Installation Not Finished') ?></h3>
                     <div class="alert alert-danger text-start d-none" id="htaccess-warning" role="alert">
                         <h4 class="alert-title"><?= gettext('Rewrite rules not saved') ?></h4>
@@ -264,7 +272,6 @@ require_once __DIR__ . '/header.php';
                         <i class="fa-solid fa-triangle-exclamation me-2"></i>
                         <?= gettext('Change your password right after you sign in.') ?>
                     </div>
-                    <p class="text-body-secondary small mt-3 mb-0"><?= gettext('Finish setup creates the database tables. It may take a moment.') ?></p>
                 </div>
             </div>
             <div class="modal-footer justify-content-center border-0" id="setup-footer">

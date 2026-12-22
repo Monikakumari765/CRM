@@ -50,6 +50,7 @@ class Bootstrapper
     private const PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
     private const LOCALHOST_IDENTIFIER = 'localhost';
     private const REBUILD_RETRY_SECONDS = 5;
+    private const INSTALL_WAIT_COOKIE = 'ChurchCRMInstallWait';
     
     private static ?ConnectionManagerSingle $manager = null;
     private static ?string $dbClassName = null;
@@ -173,9 +174,23 @@ class Bootstrapper
 
             if ($dbVersion === '') {
                 self::gettingReadyIfRebuilding();
-                // Tables without a version row and nobody rebuilding: an install that never finished.
+                $now = time();
+                $started = filter_var($_COOKIE[self::INSTALL_WAIT_COOKIE] ?? null, FILTER_VALIDATE_INT);
+                if (!$started || $started < 0 || $started > $now) {
+                    $started = $now;
+                    setcookie(self::INSTALL_WAIT_COOKIE, (string) $started, [
+                        'path' => SystemURLs::getRootPath() ?: '/',
+                        'secure' => RequestUtils::isHttps(),
+                        'httponly' => true,
+                        'samesite' => 'Lax',
+                    ]);
+                }
+                $message = InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.'));
+                if ($now - $started >= 60) {
+                    $message .= '<br>' . InputUtils::escapeHTML(gettext('Database setup is still incomplete after one minute. Contact your hosting provider to check the ChurchCRM log and database permissions.'));
+                }
                 self::systemFailure(
-                    InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.')),
+                    $message,
                     gettext('Installation in progress'),
                     refreshSeconds: self::REBUILD_RETRY_SECONDS
                 );
@@ -240,6 +255,10 @@ class Bootstrapper
                     RedirectUtils::redirect('external/system/db-upgrade');
                 }
             }
+        }
+
+        if (isset($_COOKIE[self::INSTALL_WAIT_COOKIE])) {
+            setcookie(self::INSTALL_WAIT_COOKIE, '', ['expires' => 1, 'path' => SystemURLs::getRootPath() ?: '/']);
         }
 
         // The system ID file is canonical: sSystemID mirrors it, and a lost file is rewritten from sSystemID.
